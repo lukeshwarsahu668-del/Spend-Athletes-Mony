@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spend Athlete Money - Ultimate Edition</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --text: #0f172a;
+            --muted: #64748b;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- GAME STARTING PAGE (HERO) --- */
+        .landing-page {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .landing-logo {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ffffff, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .landing-tagline {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .cta-btn {
+            background: var(--primary);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cta-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.6);
+        }
+
+        /* --- MAIN GAME INTERFACE --- */
+        .profile-hero {
+            background: #0f172a;
+            color: white;
+            padding: 50px 20px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        .profile-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .athlete-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+            background: #334155;
+        }
+
+        .athlete-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        select {
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 30px;
+            border: 2px solid #334155;
+            background: #1e293b;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        /* Dynamic Balance Floating Bar */
+        .receipt-sticky {
+            position: sticky;
+            top: 0;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 2.5rem;
+            font-weight: 900;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+            z-index: 100;
+            letter-spacing: 0.5px;
+        }
+
+        /* Shopping Grid Layout */
+        .wrapper {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #f1f5f9;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+        }
+
+        .item-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-color: #cbd5e1;
+        }
+
+        .item-details {
+            padding: 20px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .item-price {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* Action Buttons */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 50px 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-sell { background: #f1f5f9; color: #94a3b8; }
+        .btn-sell.active { background: var(--danger); color: white; }
+        .btn-sell.active:hover { background: var(--danger-hover); }
+
+        .btn-buy { background: #0f172a; color: white; }
+        .btn-buy:hover { background: var(--primary); }
+        .btn-buy:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+
+        .count {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        /* Live Receipt Component Styles */
+        .receipt-section {
+            background: #ffffff;
+            max-width: 600px;
+            margin: 60px auto 100px auto;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            border: 2px dashed #cbd5e1;
+        }
+
+        .receipt-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .receipt-subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            font-size: 1.1rem;
+            border-bottom: 1px rgba(148, 163, 184, 0.3) dashed;
+        }
+
+        .receipt-item-details {
+            max-width: 70%;
+        }
+
+        .receipt-item-total {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .receipt-divider {
+            border-top: 3px solid #0f172a;
+            margin: 25px 0 15px 0;
+        }
+
+        .receipt-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .receipt-total-price {
+            color: var(--primary);
+        }
+
+        .btn-reset {
+            display: block;
+            width: 100%;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 16px;
+            margin-top: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-reset:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body>
+
+<div class="landing-page">
+    <div class="landing-logo">Spend Athlete Money</div>
+    <div class="landing-tagline">Ever wondered what it feels like to have billions? Choose your superstar athlete and start a crazy shopping spree! Can you drop their balance to zero?</div>
+    <button class="cta-btn" onclick="startGame()">Start Spending 💸</button>
+</div>
+
+<div class="profile-hero" id="game-zone">
+    <div class="profile-container">
+        <img id="athlete-img" class="athlete-avatar" src="" alt="Athlete">
+        <h2 style="margin: 0 0 20px 0; font-weight: 500; font-size: 1.5rem;">Whose money are you spending?</h2>
+        <select id="athlete-select" onchange="changeAthlete()">
+            </select>
+    </div>
+</div>
+
+<div class="receipt-sticky" id="balance-display">$0</div>
+
+<div class="wrapper">
+    <div class="grid" id="shop-grid"></div>
+    
+    <div class="receipt-section" id="receipt-container" style="display: none;">
+        <div class="receipt-title">Your Receipt</div>
+        <div class="receipt-subtitle" id="receipt-date"></div>
+        <div id="receipt-items-list"></div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-total-row">
+            <span>TOTAL SPENT</span>
+            <span class="receipt-total-price" id="receipt-total-sum">$0</span>
+        </div>
+        <button class="btn-reset" onclick="resetCart()">Reset Items</button>
+    </div>
+</div>
+
+<script>
+    // Athlete Profiles Config
+    const athletes = {
+        serena: {
+            name: "Serena Williams",
+            worth: 350000000,
+            img: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=400&auto=format&fit=crop&q=80"
+        },
+        messi: {
+            name: "Lionel Messi",
+            worth: 850000000,
+            img: "https://images.unsplash.com/photo-1518063319789-7217e6706b04?w=400&auto=format&fit=crop&q=80"
+        },
+        lebron: {
+            name: "LeBron James",
+            worth: 1400000000,
+            img: "https://images.unsplash.com/photo-1518063319789-7217e6706b04?w=400&auto=format&fit=crop&q=80"
+        },
+        ronaldo: {
+            name: "Cristiano Ronaldo",
+            worth: 1500000000,
+            img: "https://images.unsplash.com/photo-1544698310-74ea9d1c8258?w=400&auto=format&fit=crop&q=80"
+        },
+        jordan: {
+            name: "Michael Jordan",
+            worth: 4300000000,
+            img: "https://images.unsplash.com/photo-1611516491226-0303abd9cca7?w=400&auto=format&fit=crop&q=80"
+        }
+    };
+
+    // Store Items Configuration
+    const items = [
+        { name: "Big Mac Combo", price: 8, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&auto=format&fit=crop&q=60" },
+        { name: "Movie Ticket Blockbuster", price: 15, img: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&auto=format&fit=crop&q=60" },
+        { name: "Premium AirPods Max", price: 549, img: "https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?w=400&auto=format&fit=crop&q=60" },
+        { name: "PlayStation 5 Pro", price: 699, img: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&auto=format&fit=crop&q=60" },
+        { name: "iPhone Pro Max Flagship", price: 1199, img: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=400&auto=format&fit=crop&q=60" },
+        { name: "VIP Courtside NBA Ticket", price: 7500, img: "https://images.unsplash.com/photo-1519766304817-4f37bda74a27?w=400&auto=format&fit=crop&q=60" },
+        { name: "Rolex Daytona Gold", price: 35000, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&auto=format&fit=crop&q=60" },
+        { name: "1KG Pure Gold Bar", price: 82000, img: "https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400&auto=format&fit=crop&q=60" },
+        { name: "Tesla Cyberbeast Truck", price: 100000, img: "https://images.unsplash.com/photo-1617788138017-80ad40651399?w=400&auto=format&fit=crop&q=60" },
+        { name: "Ferrari SF90 Stradale", price: 520000, img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=400&auto=format&fit=crop&q=60" },
+        { name: "Beverly Hills Mansion", price: 12000000, img: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&auto=format&fit=crop&q=60" },
+        { name: "Luxury Superyacht 150ft", price: 45000000, img: "https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?w=400&auto=format&fit=crop&q=60" },
+        { name: "Gulfstream G700 Jet", price: 75000000, img: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=400&auto=format&fit=crop&q=60" },
+        { name: "Produce a Sci-Fi Movie", price: 160000000, img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&auto=format&fit=crop&q=60" },
+        { name: "Mega Cruise Liner Ship", price: 920000000, img: "https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400&auto=format&fit=crop&q=60" },
+        { name: "Buy an NBA franchise", price: 2800000000, img: "https://images.unsplash.com/photo-1504450758481-7338eba7524a?w=400&auto=format&fit=crop&q=60" }
+    ];
+
+    let currentBalance = 0;
+    let inventory = {};
+
+    // Auto-Scroll Game Launcher Execution
+    function startGame() {
+        document.getElementById('game-zone').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Initialize Dropdown Setup
+    const selectEl = document.getElementById('athlete-select');
+    Object.keys(athletes).forEach(key => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.innerText = `${athletes[key].name} (${formatMoney(athletes[key].worth)})`;
+        if(key === 'jordan') opt.selected = true; 
+        selectEl.appendChild(opt);
+    });
+
+    items.forEach(item => inventory[item.name] = 0);
+
+    function formatMoney(num) {
+        return '$' + num.toLocaleString();
+    }
+
+    function changeAthlete() {
+        const key = selectEl.value;
+        const athlete = athletes[key];
+        
+        currentBalance = athlete.worth;
+        document.getElementById('athlete-img').src = athlete.img;
+        
+        Object.keys(inventory).forEach(k => inventory[k] = 0);
+        updateUI();
+    }
+
+    function buyItem(itemName, price) {
+        if (currentBalance >= price) {
+            currentBalance -= price;
+            inventory[itemName]++;
+            updateUI();
+        }
+    }
+
+    function sellItem(itemName, price) {
+        if (inventory[itemName] > 0) {
+            currentBalance += price;
+            inventory[itemName]--;
+            updateUI();
+        }
+    }
+
+    function resetCart() {
+        changeAthlete();
+    }
+
+    function updateUI() {
+        const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+        document.getElementById('receipt-date').innerText = new Date().toLocaleDateString('en-US', options);
+
+        document.getElementById('balance-display').innerText = formatMoney(currentBalance);
+        const grid = document.getElementById('shop-grid');
+        grid.innerHTML = '';
+
+        items.forEach(item => {
+            const count = inventory[item.name];
+            const canBuy = currentBalance >= item.price;
+            const hasAny = count > 0;
+
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <img class="item-img" src="${item.img}" alt="${item.name}" onerror="this.style.display='none'">
+                <div class="item-details">
+                    <div>
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-price">${formatMoney(item.price)}</div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-sell ${hasAny ? 'active' : ''}" 
+                                ${!hasAny ? 'disabled' : ''} 
+                                onclick="sellItem('${item.name}', ${item.price})">Sell</button>
+                        <span class="count">${count}</span>
+                        <button class="btn btn-buy" 
+                                ${!canBuy ? 'disabled' : ''} 
+                                onclick="buyItem('${item.name}', ${item.price})">Buy</button>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // Live Processing Receipt Component
+        const receiptContainer = document.getElementById('receipt-container');
+        const receiptItemsList = document.getElementById('receipt-items-list');
+        const receiptTotalSum = document.getElementById('receipt-total-sum');
+        
+        receiptItemsList.innerHTML = '';
+        let totalSpent = 0;
+        let hasPurchasedItems = false;
+
+        items.forEach(item => {
+            const count = inventory[item.name];
+            if (count > 0) {
+                hasPurchasedItems = true;
+                const itemTotalCost = count * item.price;
+                totalSpent += itemTotalCost;
+
+                const receiptItem = document.createElement('div');
+                receiptItem.className = 'receipt-item';
+                receiptItem.innerHTML = `
+                    <div class="receipt-item-details">
+                        <strong>${item.name}</strong> <span style="color: var(--muted)">x${count}</span>
+                    </div>
+                    <div class="receipt-item-total">${formatMoney(itemTotalCost)}</div>
+                `;
+                receiptItemsList.appendChild(receiptItem);
+            }
+        });
+
+        if (hasPurchasedItems) {
+            receiptContainer.style.display = 'block';
+            receiptTotalSum.innerText = formatMoney(totalSpent);
+        } else {
+            receiptContainer.style.display = 'none';
+        }
+    }
+
+    // Initialize Simulation Config
+    changeAthlete();
+</script>
+
+</body>
+</html>
